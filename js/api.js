@@ -10,6 +10,7 @@
   var API = 'https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo;
   var RAW = 'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + BRANCH + '/';
   var KEY = 'yururito_key';
+  var LEGACY = 'data/legacy.json';
   var KEYFILE = 'data/key.json';   // 鍵をパスワードで暗号化したもの
   var pending = {};   // これから送る写真  パス → Blob
   var fresh = {};     // 送ったばかりの写真  パス → 端末内のURL（サイトに反映されるまでの表示用）
@@ -125,10 +126,14 @@
     // ---- サイト側（鍵なしで読む）
     listPublished: function () {
       if (cache) return Promise.resolve(cache);
+      // 投稿画面で書いた記事と、旧サイトから引き継いだ記事（data/legacy.json）を合わせて日付順に並べる
+      var old = fetch(LEGACY, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
       return fetch(DATA, { cache: 'no-cache' }).then(function (r) {
         if (!r.ok) throw err(r.status);
         return r.json();
-      }).then(function (list) { cache = sortByDate(list.filter(function (p) { return p.published !== false; })); return cache; });
+      }).then(function (list) {
+        return old.then(function (o) { cache = sortByDate(list.concat(o).filter(function (p) { return p.published !== false; })); return cache; });
+      });
     },
     get: function (id) {
       return this.listPublished().then(function (list) {
