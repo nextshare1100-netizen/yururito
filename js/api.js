@@ -10,6 +10,7 @@
   var API = 'https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo;
   var RAW = 'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + BRANCH + '/';
   var KEY = 'yururito_key';
+  var KEYFILE = 'data/key.json';   // 鍵をパスワードで暗号化したもの
   var pending = {};   // これから送る写真  パス → Blob
   var fresh = {};     // 送ったばかりの写真  パス → 端末内のURL（サイトに反映されるまでの表示用）
   var cache = null;
@@ -53,7 +54,7 @@
     });
   }
   // 記事の書き換え・写真の追加と削除を、1回の保存にまとめる
-  function commit(message, change, addPaths, delPaths) {
+  function commit(message, change, addPaths, delPaths, extra) {
     var shas = {};
     var up = addPaths.reduce(function (chain, p) {
       return chain.then(function () { return base64(pending[p]); })
@@ -65,6 +66,7 @@
         var posts = change(h.posts);
         var tree = addPaths.map(function (p) { return { path: p, mode: '100644', type: 'blob', sha: shas[p] }; });
         tree.push({ path: DATA, mode: '100644', type: 'blob', content: JSON.stringify(posts, null, 1) + '\n' });
+        (extra || []).forEach(function (x) { tree.push({ path: x.path, mode: '100644', type: 'blob', content: x.content }); });
         var del = delPaths.length
           ? gh('GET', '/git/trees/' + h.tree + '?recursive=1').then(function (t) {
               var have = {}; t.tree.forEach(function (x) { have[x.path] = 1; });
@@ -86,6 +88,31 @@
       return posts;
     });
   }
+  // ---- パスワードで鍵を暗号化・復号する（AES-GCM、鍵の導出は PBKDF2）
+  var ITER = 600000;
+  function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function unb64(str) { var s = atob(str), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function derive(pw, salt, iter) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (k) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function lock(text, pw) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    return derive(pw, salt, ITER).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(text)); })
+      .then(function (ct) { return { v: 1, iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) }; });
+  }
+  function unlock(box, pw) {
+    return derive(pw, unb64(box.salt), box.iter).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, k, unb64(box.ct)); })
+      .then(function (pt) { return new TextDecoder().decode(pt); }, function () { throw err(0, 'BADPASS'); });
+  }
+  function check(key) {
+    return gh('GET', '/git/ref/heads/' + BRANCH, null, false, key).then(function () {
+      try { localStorage.setItem(KEY, key); } catch (e) {}
+      return true;
+    });
+  }
+
   function photoPaths(post) {
     var out = [];
     (post.images || []).forEach(function (im) { out.push(im.path); if (im.thumb) out.push(im.thumb); });
@@ -130,11 +157,18 @@
       }, [], photoPaths(post));
     },
     session: function () { return Promise.resolve(token() ? { ok: true } : null); },
-    signIn: function (key) {
-      key = String(key || '').trim();
-      return gh('GET', '/git/ref/heads/' + BRANCH, null, false, key).then(function () {
-        try { localStorage.setItem(KEY, key); } catch (e) {}
-        return true;
+    // 入力が GitHub の鍵ならそのまま使い、それ以外はパスワードとして鍵を取り出す
+    signIn: function (input) {
+      input = String(input || '').trim();
+      if (/^(github_pat_|ghp_)/.test(input)) return check(input);
+      return fetch(KEYFILE, { cache: 'no-cache' }).then(function (r) {
+        if (!r.ok) throw err(0, 'NOPASS');
+        return r.json();
+      }).then(function (box) { return unlock(box, input); }).then(check);
+    },
+    setPassword: function (pw) {
+      return lock(token(), pw).then(function (box) {
+        return commit('パスワードを設定', function (posts) { return posts; }, [], [], [{ path: KEYFILE, content: JSON.stringify(box) + '\n' }]);
       });
     },
     signOut: function () { try { localStorage.removeItem(KEY); } catch (e) {} return Promise.resolve(); }

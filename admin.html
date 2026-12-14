@@ -73,9 +73,9 @@ textarea{min-height:220px;resize:vertical}
   <div class="top"><h1>記事の投稿</h1><a href="index.html">サイトを見る</a></div>
   <form class="panel" id="f-login">
     <input type="text" autocomplete="username" value="yururito" hidden>
-    <label for="pass">投稿用の鍵</label>
+    <label for="pass">パスワード</label>
     <input type="password" id="pass" autocomplete="current-password" required>
-    <p class="note"><budoux-ja>最初の1回だけ入力します。この端末に保存され、次からは入力なしで開きます</budoux-ja></p>
+    <p class="note"><budoux-ja>この端末では最初の1回だけ入力します。パスワードの設定前は、投稿用の鍵を入れます</budoux-ja></p>
     <div class="acts"><button class="go" type="submit">はじめる</button></div>
     <div class="msg ng" id="m-login" hidden></div>
   </form>
@@ -86,6 +86,17 @@ textarea{min-height:220px;resize:vertical}
   <div class="acts"><button class="go" type="button" id="b-new">新しい記事を書く</button></div>
   <div class="msg ok" id="m-list" hidden></div>
   <div class="list" id="list"></div>
+  <div class="acts"><button class="sub" type="button" id="b-pw">パスワードを設定する</button></div>
+  <form class="panel" id="f-pw" hidden>
+    <input type="text" autocomplete="username" value="yururito" hidden>
+    <label for="pw1">新しいパスワード</label>
+    <input type="password" id="pw1" autocomplete="new-password" required>
+    <label for="pw2">もう一度入力</label>
+    <input type="password" id="pw2" autocomplete="new-password" required>
+    <p class="note"><budoux-ja>10文字以上にしてください。設定すると、ほかの端末では鍵の代わりにこのパスワードで入れます</budoux-ja></p>
+    <div class="acts"><button class="go" type="submit">設定する</button></div>
+    <div class="msg ng" id="m-pw" hidden></div>
+  </form>
 </section>
 
 <section id="v-edit" hidden>

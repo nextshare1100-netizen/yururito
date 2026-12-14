@@ -22,7 +22,9 @@
   function explain(e) {
     var m = (e && e.message) || '';
     var st = e && e.status;
-    if (st === 401) return '鍵が違うか、期限が切れています';
+    if (m === 'BADPASS') return 'パスワードが違います';
+    if (m === 'NOPASS') return 'パスワードがまだ設定されていません。投稿用の鍵を入れてください';
+    if (st === 401) return '鍵が違うか、期限が切れています。新しい鍵で入り、パスワードを設定し直してください';
     if (st === 403 && /rate limit/i.test(m)) return '操作が続いたため、少し時間をおいてからお試しください';
     if (st === 403 || st === 404) return 'この鍵では保存できません。鍵の設定をご確認ください';
     if (st === 409 || st === 422) return 'ほかの保存と重なりました。もう一度お試しください';
@@ -46,6 +48,20 @@
       .then(function () { b.disabled = false; });
   });
   $('b-out').addEventListener('click', function () { api.signOut().then(function () { show('v-login'); }); });
+
+  // ---- パスワードの設定
+  $('b-pw').addEventListener('click', function () { $('f-pw').hidden = !$('f-pw').hidden; msg($('m-pw'), ''); });
+  $('f-pw').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var a = $('pw1').value, c = $('pw2').value, b = this.querySelector('button');
+    if (a.length < 10) { msg($('m-pw'), 'パスワードは10文字以上にしてください'); return; }
+    if (a !== c) { msg($('m-pw'), '2つの入力が一致していません'); return; }
+    b.disabled = true; msg($('m-pw'), '');
+    api.setPassword(a).then(function () {
+      $('pw1').value = $('pw2').value = '';
+      msg($('m-pw'), '設定しました。1〜2分後から、このパスワードで入れます', true);
+    }).catch(function (e) { msg($('m-pw'), explain(e)); }).then(function () { b.disabled = false; });
+  });
 
   // ---- 一覧
   function openList(note) {
