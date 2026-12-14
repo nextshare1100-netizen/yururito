@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>記事の投稿 | ゆるりと</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fredoka:wght@600&family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<style>
+:root{--bg:#CDEEEA;--ink:#173F4A;--coral:#FB3824;--yellow:#FDD009;--green:#9ACD2B;--blue:#53BFF7;--line:#B9D6D2;
+--f-head:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;--f-body:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;--f-num:"Fredoka",var(--f-head)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{margin:0;background:var(--bg) url(img/grain.png) 0 0/200px auto;color:var(--ink);font:400 15px/1.7 var(--f-body);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.nb{white-space:nowrap}
+.wrap{width:min(560px,100% - 32px);margin:0 auto;padding:18px 0 80px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.top h1{margin:0;font:900 19px/1.3 var(--f-head);letter-spacing:.04em}
+.top a,.top button{font:700 12.5px/1 var(--f-head);padding:9px 12px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;text-decoration:none;color:var(--ink);cursor:pointer;white-space:nowrap}
+.panel{margin-top:16px;padding:18px 16px;border-radius:14px;background:#fff}
+label,.lab{display:block;font:700 13px/1.3 var(--f-head);letter-spacing:.03em;margin:14px 0 6px}
+.panel>label:first-child,.panel>.lab:first-child{margin-top:0}
+input[type=text],input[type=email],input[type=password],input[type=date],textarea{display:block;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:16px;line-height:1.6}
+input:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--ink)}
+textarea{min-height:220px;resize:vertical}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:11px 8px;border:1.5px solid var(--line);border-radius:10px;text-align:center;font:700 14px/1.2 var(--f-head);cursor:pointer}
+.seg input:checked+span{border-color:var(--ink);background:var(--yellow)}
+.seg input:focus-visible+span{outline:2px solid var(--blue);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr;gap:0}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#E6F3F1}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;right:4px;top:4px;width:28px;height:28px;border:0;border-radius:50%;background:var(--ink);color:#fff;font:700 15px/1 var(--f-head);cursor:pointer}
+.add{display:grid;place-items:center;aspect-ratio:1;border:1.5px dashed var(--ink);border-radius:10px;font:700 13px/1.4 var(--f-head);text-align:center;cursor:pointer;background:#fff}
+.add input{position:absolute;opacity:0;width:1px;height:1px}
+.note{margin:6px 0 0;font-size:12px;line-height:1.6;color:#4A6B73}
+.chk{display:flex;align-items:center;gap:8px;margin-top:16px;font:400 14px/1.4 var(--f-body)}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
+.acts{display:grid;gap:10px;margin-top:20px}
+.go{padding:15px;border:1.5px solid var(--ink);border-radius:99px;background:var(--coral);color:#fff;font:900 16px/1 var(--f-head);letter-spacing:.06em;cursor:pointer}
+.go[disabled]{opacity:.55;cursor:default}
+.sub{padding:12px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;font:700 14px/1 var(--f-head);cursor:pointer}
+.del{padding:10px;border:0;background:none;color:#B4291B;font:700 13px/1 var(--f-head);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.msg{margin-top:14px;padding:11px 14px;border-radius:10px;font:700 13.5px/1.6 var(--f-head)}
+.msg.ok{background:#E9F6C9}.msg.ng{background:#FFE0DB;color:#8E1D12}
+.list{display:grid;gap:8px;margin-top:14px}
+.item{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border:0;border-radius:12px;background:#fff;text-align:left;cursor:pointer}
+.item .th{width:52px;height:52px;border-radius:8px;background:#E6F3F1 center/cover}
+.item time{display:block;font:600 12px/1 var(--f-num);letter-spacing:.04em}
+.item strong{display:block;margin-top:5px;font:700 14.5px/1.4 var(--f-head)}
+.tag{display:inline-block;margin-top:5px;padding:3px 8px;border-radius:99px;font:700 10.5px/1.2 var(--f-head);background:var(--yellow)}
+.tag.record{background:var(--green)}.tag.draft{background:#DDE6E5}
+.item .ar{font:700 18px/1 var(--f-head)}
+.empty{padding:26px 0;text-align:center;font:700 14px/1.6 var(--f-head)}
+@media (min-width:700px){.wrap{padding-top:36px}.top h1{font-size:24px}.panel{padding:26px 24px}.photos{grid-template-columns:repeat(4,1fr)}.acts{grid-template-columns:1fr 1fr}.acts .del{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="v-setup" hidden>
+  <div class="top"><h1>記事の投稿</h1></div>
+  <div class="msg ng"><budoux-ja>保存先の設定がまだ入っていません。<span class="nb">js/config.js</span> に GitHub のユーザー名とリポジトリ名を入れてください</budoux-ja></div>
+</section>
+
+<section id="v-login" hidden>
+  <div class="top"><h1>記事の投稿</h1><a href="index.html">サイトを見る</a></div>
+  <form class="panel" id="f-login">
+    <input type="text" autocomplete="username" value="yururito" hidden>
+    <label for="pass">投稿用の鍵</label>
+    <input type="password" id="pass" autocomplete="current-password" required>
+    <p class="note"><budoux-ja>最初の1回だけ入力します。この端末に保存され、次からは入力なしで開きます</budoux-ja></p>
+    <div class="acts"><button class="go" type="submit">はじめる</button></div>
+    <div class="msg ng" id="m-login" hidden></div>
+  </form>
+</section>
+
+<section id="v-list" hidden>
+  <div class="top"><h1>記事の一覧</h1><span><a href="index.html">サイトを見る</a> <button type="button" id="b-out">鍵を外す</button></span></div>
+  <div class="acts"><button class="go" type="button" id="b-new">新しい記事を書く</button></div>
+  <div class="msg ok" id="m-list" hidden></div>
+  <div class="list" id="list"></div>
+</section>
+
+<section id="v-edit" hidden>
+  <div class="top"><h1 id="h-edit">新しい記事</h1><button type="button" id="b-back">一覧へ戻る</button></div>
+  <form class="panel" id="f-edit">
+    <span class="lab">カテゴリ</span>
+    <div class="seg">
+      <label style="margin:0"><input type="radio" name="category" value="event" checked><span>開催予定イベント</span></label>
+      <label style="margin:0"><input type="radio" name="category" value="record"><span>活動記録</span></label>
+    </div>
+    <label for="title">タイトル</label>
+    <input type="text" id="title" maxlength="80" required>
+    <label for="date">日付</label>
+    <input type="date" id="date" required>
+    <label for="body">本文</label>
+    <textarea id="body" required></textarea>
+    <p class="note"><budoux-ja>空の行を入れると段落が分かれます。URLはそのまま貼れば押せるリンクになります</budoux-ja></p>
+    <span class="lab">写真</span>
+    <div class="photos" id="photos">
+      <label class="add" style="margin:0"><span>写真を<br>追加</span><input type="file" id="file" accept="image/*" multiple></label>
+    </div>
+    <p class="note"><budoux-ja>1枚目が一覧の写真になります。大きい写真は自動で小さくして保存します</budoux-ja></p>
+    <p class="note"><budoux-ja>新しい記事の書きかけの文章は、公開するまでこの端末に残ります（写真は残りません）</budoux-ja></p>
+    <div class="acts">
+      <button class="go" type="submit" id="b-save">公開する</button>
+      <button class="del" type="button" id="b-del" hidden>この記事を削除する</button>
+    </div>
+    <div class="msg ng" id="m-edit" hidden></div>
+  </form>
+</section>
+
+</div>
+<script src="js/vendor/budoux-ja.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
